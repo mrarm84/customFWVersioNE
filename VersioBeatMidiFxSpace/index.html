@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeatMidiFxSpace Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Same look as the SatKick manual: a panel you point at on the left, a card
+   that explains it on the right, full reference tables below. */
+:root {
+  --bg: #eceff1; --surface: #f8f9fa; --ink: #15191d; --muted: #56606a; --line: #cfd5da;
+  --accent: #0b7f82; --accent-soft: #d7eeee;
+  --panel: #23272b; --panel-ink: #e9ecee; --panel-dim: #8d969e; --knob: #101214; --sel: #2fd0d2;
+  --hot: #b4361b; --hot-soft: #f6e1db;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111417; --surface: #191d21; --ink: #e6eaed; --muted: #9aa4ad;
+    --line: #2c3238; --accent: #4fd1d3; --accent-soft: #163536;
+    --panel: #2b3035; --panel-ink: #eef1f3; --panel-dim: #98a1a9; --knob: #0b0d0f; --sel: #4fe3e5;
+    --hot: #ff8a6b; --hot-soft: #3a211b;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { overflow-x: hidden; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px; margin: 0;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+.wrap > * { min-width: 0; }
+header h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(28px, 4.2vw, 40px); line-height: 1.05; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 8px 0 0; color: var(--muted); max-width: 68ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+
+.about { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; display: grid; gap: 14px; }
+.about h2, .sec h2 { font-family: var(--f-display); font-size: 20px; margin: 0; font-weight: 600; }
+.about p { margin: 0; max-width: 78ch; }
+.new { border-left: 3px solid var(--accent); padding-left: 12px; }
+pre.flow { font-family: var(--f-mono); font-size: 12px; line-height: 1.5; margin: 0; overflow-x: auto; color: var(--muted); }
+
+.stage { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 760px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+.panelbox { position: sticky; top: 12px; display: grid; gap: 10px; justify-items: center; }
+@media (max-width: 760px) { .panelbox { position: static; } }
+svg.panel { width: 100%; max-width: 340px; height: auto; display: block; }
+.panel .ctl { cursor: pointer; outline: none; }
+.panel .ctl .hit { fill: transparent; }
+.panel .ctl:hover .ring, .panel .ctl:focus-visible .ring, .panel .ctl.on .ring { stroke: var(--sel); stroke-width: 2.2; }
+.panel .ring { fill: none; stroke: transparent; }
+.panel text { font-family: var(--f-display); fill: var(--panel-ink); }
+.panel .lab { font-size: 7.4px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.panel .sub { font-size: 6.2px; fill: var(--panel-dim); font-family: var(--f-mono); }
+.panel .gatemark { fill: none; stroke: #ffb000; stroke-width: 1.6; stroke-dasharray: 3 2; }
+.hint { font-size: 13px; color: var(--muted); text-align: center; max-width: 34ch; }
+
+.side { display: grid; gap: 18px; min-width: 0; }
+.picker { display: grid; gap: 10px; }
+.picker h2 { font-family: var(--f-display); font-size: 18px; margin: 0; font-weight: 600; }
+.seg, .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .chips button {
+  font: 500 13px/1.25 var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 7px 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center;
+}
+.seg button[aria-pressed="true"], .chips button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
+.card .what { font-family: var(--f-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; }
+.card h3 { font-family: var(--f-display); font-size: 24px; margin: 0; line-height: 1.15; font-weight: 700; }
+.card p { margin: 0; max-width: 68ch; }
+.rows { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.row .k { font-family: var(--f-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+@media (max-width: 460px) { .row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+.sec { display: grid; gap: 12px; }
+.sec > p { margin: 0; color: var(--muted); max-width: 80ch; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font-family: var(--f-mono); font-weight: 500; font-size: 11.5px; color: var(--muted); }
+td:first-child { white-space: nowrap; font-weight: 600; }
+td .clk { display: block; }
+td .free { display: block; color: var(--hot); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend .lc::before { background: var(--ink); }
+.legend .lf::before { background: var(--hot); }
+.refgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.ref { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.ref h3 { font-family: var(--f-display); font-size: 17px; margin: 0 0 6px; }
+.ref p, .ref li { margin: 0; }
+.ref ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font-family: var(--f-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; }
+@media print { .stage { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Versio firmware · VersioBeatMidiFxSpace</div>
+    <h1>BeatMidiFxSpace manual</h1>
+    <p>Twelve delays, reverse delays, choruses and reverbs on the Noise Engineering Versio. <strong>K0 picks the engine</strong>, and every other knob, switch and jack does the same job in all twelve. Point at anything on the panel, or read the full tables further down.</p>
+  </header>
+
+  <section class="about" aria-labelledby="aboutH">
+    <h2 id="aboutH">Signal path</h2>
+    <pre class="flow">IN ─┬─► ENGINE (K0) ─► FILTER A ─┐
+    │   K1 / K2          (moves)   ├─► 50 % wet ─► FILTER B ─► + KICK ─► DRIVE ─► VCA ─► LEVEL MATCH ─► OUT
+    └──────────── dry ─────────────┘                (moves)    CV 6                     out = in</pre>
+    <p class="new"><strong>New in this version:</strong> there is <strong>no 120 BPM default</strong> any more. With no clock (nothing on the gate jack, no USB MIDI clock, no beat locked from the input) everything runs on its own free times: K1 sets delay times in milliseconds and chorus rates in Hz, and <strong>K4 becomes the filter-modulation RATE</strong> at full depth. The output is also <strong>level-matched to the input</strong>, so switching engines or turning up feedback doesn't make it louder or quieter overall.</p>
+  </section>
+
+  <section class="stage">
+    <div class="panelbox">
+      <svg class="panel" id="panel" viewBox="0 0 200 506" role="group" aria-label="Module panel, schematic"></svg>
+      <div class="hint">Hover, focus or tap a control. The dashed amber ring marks the <strong>GATE / clock</strong> jack. Schematic, not to scale.</div>
+    </div>
+    <div class="side">
+      <div class="picker">
+        <h2>Clock</h2>
+        <div class="seg" id="clockSeg" role="group" aria-label="Clock state"></div>
+      </div>
+      <div class="picker">
+        <h2>Engine (K0)</h2>
+        <div class="chips" id="engChips" role="group" aria-label="Engine"></div>
+      </div>
+      <article class="card" id="card" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="ctlH">
+    <h2 id="ctlH">Knobs and CV inputs</h2>
+    <p>Each knob is summed in hardware with the CV jack under it (0–5 V adds to the knob). Where a control works differently without a clock, the second line says so.</p>
+    <div class="legend"><span class="lc">with a clock</span><span class="lf">no clock (free)</span></div>
+    <div class="tablewrap"><table id="ctlTable"><thead><tr><th>Control</th><th>CV jack</th><th>Does</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="sec" aria-labelledby="engH">
+    <h2 id="engH">Engines (K0, + CV 1)</h2>
+    <p>K0 has 12 zones with hysteresis. The new engine starts once K0 has rested on a zone for 50 ms, and the old one rings out. LED 0 shows the engine's colour.</p>
+    <div class="legend"><span class="lc">with a clock</span><span class="lf">no clock (free)</span></div>
+    <div class="tablewrap"><table id="engTable"><thead><tr><th>#</th><th>Engine</th><th>What it is</th><th>K1 · FX A</th><th>K2 · FX B</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="sec" aria-labelledby="refH">
+    <h2 id="refH">Reference</h2>
+    <div class="refgrid">
+      <div class="ref">
+        <h3>The clock: where it comes from</h3>
+        <ul>
+          <li><strong>GATE jack</strong> (middle row of jacks, right-most, next to CV 6): 1 pulse = 1 beat. It wins over everything else.</li>
+          <li>Else <strong>USB MIDI clock</strong> (24 ppq).</li>
+          <li>Else the <strong>beat tracked from the audio input</strong>, if there are clear drums in it (locks in about 2.5–4.5 s, 60–200 BPM).</li>
+          <li>Else <strong>no clock</strong>: free times, no tempo at all. Nothing falls back to 120 BPM.</li>
+          <li>The clock counts as gone after 2.5 beats with no pulse.</li>
+          <li>LED 3 blips on each beat only while a clock is present. No blips means free mode.</li>
+        </ul>
+      </div>
+      <div class="ref">
+        <h3>Filter modulation</h3>
+        <ul>
+          <li>Moves both filters: A on the wet signal, B on the dry + wet mix.</li>
+          <li><strong>With a clock:</strong> SW0 sets the cycle (1 bar, 1 beat, 1/16) and K4 the depth.</li>
+          <li><strong>No clock:</strong> K4 is the rate, from 20 s per cycle fully CCW to 0.5 s fully CW. Depth is fixed at 100 % and SW0 does nothing.</li>
+          <li>SW1 picks the shape: SWEEP (A and B move in opposite directions), PUMP (a duck at the start of each cycle), STEPS (a new random spot each cycle).</li>
+          <li>LED 1 (amber) shows filter A and LED 2 (blue) shows filter B.</li>
+        </ul>
+      </div>
+      <div class="ref">
+        <h3>Output level matching</h3>
+        <ul>
+          <li>The output loudness (RMS over about 0.3 s) is steered to match the input loudness, within ±12 dB. It settles in about 1 s.</li>
+          <li>The gain holds still while the input is silent (below −60 dB), so reverb tails, echoes and HOLD aren't pumped up.</li>
+          <li>It also holds while the CV 6 kick sounds and for 0.6 s after, so the kick doesn't push the effect level down. The kick plays on top.</li>
+          <li>Drive, the VCA compressor (−12 dB threshold, 2:1) and the wet limiter still shape the peaks before the match.</li>
+        </ul>
+      </div>
+      <div class="ref">
+        <h3>LEDs</h3>
+        <ul>
+          <li><strong>LED 0</strong>: the engine's colour, brighter with the wet level. It blinks white while HOLD is on.</li>
+          <li><strong>LED 1</strong>: filter A modulation (amber). It flashes red when the CPU is overloaded.</li>
+          <li><strong>LED 2</strong>: filter B modulation (blue).</li>
+          <li><strong>LED 3</strong>: red on each kick, plus a blip per beat when a clock is present.</li>
+        </ul>
+      </div>
+      <div class="ref">
+        <h3>USB MIDI</h3>
+        <ul>
+          <li><strong>In:</strong> any note plays the kick (velocity used). MIDI clock is a clock source, and Start resets the beat count.</li>
+          <li><strong>Out:</strong> CC 20–26 = the 7 knob + CV values, CC 27/28 = input level, CC 29 = CPU load, CC 30/31 = scope.</li>
+        </ul>
+      </div>
+      <div class="ref">
+        <h3>Flashing</h3>
+        <ul>
+          <li>Firmware: <code>VersioBeatMidiFxSpace/build/VersioBeatMidiFxSpace.bin</code> (bootloader build).</li>
+          <li>Hold the front button at power-up until the LEDs go blue. The bootloader then waits with no time limit for the Daisy Web Programmer.</li>
+          <li>Or press RESET and flash within the 2 s while the Seed LED pulses.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <footer>Matches <code>VersioBeatMidiFxSpace.cpp</code> + <code>common/FxSpaceEngine.h</code> built with <code>FXS_FREE_TIME 1</code> and <code>FXS_NORMALIZE 1</code>. The free-time and level-match changes are built but not yet tried on hardware. The panel layout follows the SatKick manual and is schematic.</footer>
+</div>
+
+<script>
+(function () {
+  // ------------------------------------------------------------- data ----
+  const ENG = [
+    { n: "DELAY", c: "#ffb000", led: "amber", d: "Clean stereo delay.",
+      a: ["TIME in beats: ¼, ⅓, ½, ⅔, ¾, 1, 1½, 2", "TIME 40 ms – 1.5 s, smooth"], b: "FEEDBACK" },
+    { n: "PING", c: "#f0e000", led: "yellow", d: "Ping-pong: mono in, the repeats bounce L → R.",
+      a: ["TIME in beats", "TIME 40 ms – 1.5 s"], b: "FEEDBACK" },
+    { n: "DUB", c: "#ff4a10", led: "red-orange", d: "Delay with band-passed repeats (400 Hz – 1.8 kHz); each repeat is thinner and darker.",
+      a: ["TIME in beats", "TIME 40 ms – 1.5 s"], b: "FEEDBACK" },
+    { n: "CHO-ECHO", c: "#80ff00", led: "lime", d: "Delay with chorused, wide repeats.",
+      a: ["TIME in beats (chorus: 1 cycle / 2 beats)", "TIME 40 ms – 1.5 s (chorus 0.4 Hz)"], b: "FEEDBACK" },
+    { n: "REVERSE", c: "#ff00ff", led: "magenta", d: "Reverse delay: each chunk is played backwards.",
+      a: ["CHUNK ¼, ½, ¾, 1, 1½, 2, 3, 4 beats", "CHUNK 0.1 – 2 s, smooth"], b: "FEEDBACK" },
+    { n: "FLIP", c: "#ff3c8c", led: "pink", d: "Reverse ping-pong: every bounce flips direction (backwards, forwards, …).",
+      a: ["CHUNK in beats", "CHUNK 0.1 – 2 s"], b: "FEEDBACK" },
+    { n: "CHORUS", c: "#30ffa0", led: "mint", d: "Stereo 2-voice chorus.",
+      a: ["RATE 1/32 – 4 cycles per beat", "RATE 0.03 – 4 Hz"], b: "DEPTH" },
+    { n: "ENSEMBLE", c: "#00e6ff", led: "cyan", d: "3-voice ensemble chorus with a light vibrato.",
+      a: ["RATE per beat (vibrato 3 / beat)", "RATE 0.03 – 4 Hz (vibrato 5 Hz)"], b: "DEPTH" },
+    { n: "HALL", c: "#2050ff", led: "blue", d: "StarLab dense hall + stereo chorus.",
+      a: "DECAY", b: "CHORUS DEPTH (chorus: 1 cycle / 8 beats, free: 1 / 6 s)" },
+    { n: "HPF VERB", c: "#a0c8ff", led: "pale blue", d: "Bright, diffuse reverb, high-passed before and after.",
+      a: "DECAY", b: "HIGH-PASS 150 Hz – 3 kHz" },
+    { n: "REV VERB", c: "#5a20ff", led: "indigo", d: "The reverb tail played backwards in chunks: swells.",
+      a: "DECAY", b: ["CHUNK ½, ¾, 1, 1½ beats", "CHUNK 0.3, 0.5, 0.75, 1 s"] },
+    { n: "SHIMMER", c: "#a040ff", led: "violet", d: "StarLab diffuse + octave-up shimmer + chorus.",
+      a: "DECAY", b: "SHIMMER amount" },
+  ];
+  const two = (v) => Array.isArray(v) ? `<span class="clk">${v[0]}</span><span class="free">${v[1]}</span>` : v;
+
+  // controls: id, name, cv jack, [clocked text, free text] or text
+  const CTL = [
+    { id: "k0", nm: "K0 · ENGINE", cv: "CV 1", d: () => "Picks one of the 12 engines (table below). It switches after 50 ms of rest on a zone, and the old engine rings out.", cvd: "Adds to K0, so CV scans through the engines." },
+    { id: "k1", nm: "K1 · FX A", cv: "CV 2", d: (e) => ENG[e].a, cvd: "Adds to K1." },
+    { id: "k2", nm: "K2 · FX B", cv: "CV 3", d: (e) => ENG[e].b, cvd: "Adds to K2." },
+    { id: "k3", nm: "K3 · FILTER", cv: "CV 4", d: () => "Both filters' cutoff, 120 Hz – 20 kHz. Filter A (on the wet) sits here and filter B (on the mix) sits 2.5× higher. Fully CW = open.", cvd: "Adds to K3." },
+    { id: "k4", nm: "K4 · MOD", cv: "CV 5", d: () => ["MOD DEPTH: how far the modulation moves the filters (CCW = none)", "MOD RATE: 20 s per cycle (CCW) to 0.5 s (CW); depth is fixed at 100 %"], cvd: "Adds to K4 (depth, or rate when free)." },
+    { id: "k5", nm: "K5 · KICK", cv: "CV 6", d: () => "The kick's single sound knob (tone and length). The kick plays only when triggered.", cvd: "<strong>KICK TRIGGER.</strong> A fast rise (more than ~0.75 V within ~1 ms) plays the kick, and the jump height sets the velocity. Slow CV, or a voltage held for 2 s, just moves the knob value." },
+    { id: "k6", nm: "K6 · RESONANCE", cv: "CV 7", d: () => "Resonance of both filters.", cvd: "Adds to K6." },
+    { id: "sw0", nm: "SW0 · MOD RATE", cv: "—", d: () => ["Modulation cycle: left = 1 bar · mid = 1 beat · right = 1/16", "Not used; K4 sets the rate"], cvd: "" },
+    { id: "sw1", nm: "SW1 · MOD SHAPE", cv: "—", d: () => "left = SWEEP (sine, A and B opposite) · mid = PUMP (a duck at each cycle start) · right = STEPS (random per cycle)", cvd: "" },
+    { id: "btn", nm: "Button · HOLD", cv: "—", d: () => "Every press toggles HOLD: the delays loop forever with no input, the chorus LFO stops and the reverbs go infinite. LED 0 blinks white.", cvd: "" },
+    { id: "gate", nm: "GATE · CLOCK", cv: "GATE", d: () => "Clock input: 1 pulse = 1 beat. On the panel it's the <strong>middle row of jacks, right-most</strong>, next to CV 6. Patch a clock here to sync delay times, chorus rates and the filter modulation. Without it (and without MIDI clock or a tracked beat) the module runs free.", cvd: "" },
+    { id: "inl", nm: "IN L / IN R", cv: "audio", d: () => "Stereo input. The engine gets both channels (PING is fed mono). The input is also what the beat tracker listens to, and the level the output is matched to.", cvd: "" },
+    { id: "outl", nm: "OUT L / OUT R", cv: "audio", d: () => "Stereo output: 50 % dry + 50 % wet through filter B, plus the kick, drive and VCA, then level-matched to the input.", cvd: "" },
+  ];
+  const byId = {}; CTL.forEach(c => byId[c.id] = c);
+  const ALIAS = { inr: "inl", outr: "outl", j1: "k0", j2: "k1", j3: "k2", j4: "k3", j5: "k4", j6: "k5", j7: "k6" };
+  const LEDS = [
+    "Engine colour, brighter with the wet level. Blinks white while HOLD is on.",
+    "Filter A modulation (amber). Flashes red on CPU overload.",
+    "Filter B modulation (blue).",
+    "Red on each kick, plus a blip on every beat while a clock is present. No blips = free mode.",
+  ];
+
+  let clocked = false, eng = 0, sel = "k4";
+
+  // ---------------------------------------------------------- the panel ----
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("panel");
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+  el("rect", { x: 2, y: 2, width: 196, height: 502, rx: 6, fill: "var(--panel)" });
+  [[10, 10], [190, 10], [10, 496], [190, 496]].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 3, fill: "var(--bg)", opacity: 0.55 }));
+  el("text", { x: 100, y: 19, "text-anchor": "middle", class: "lab", "font-size": 8 }).textContent = "BEAT · MIDI · FX SPACE";
+  const groups = {}, labels = {};
+  function ctl(id, name) { const g = el("g", { class: "ctl", tabindex: 0, role: "button", "data-id": id, "aria-label": name }); groups[id] = g; return g; }
+  const ledEls = [];
+  [40, 80, 120, 160].forEach((x, i) => {
+    const g = ctl("led" + i, "LED " + i);
+    el("circle", { cx: x, cy: 36, r: 10, class: "hit" }, g);
+    el("circle", { cx: x, cy: 36, r: 7.5, class: "ring" }, g);
+    ledEls.push(el("circle", { cx: x, cy: 36, r: 4.5, fill: "#444" }, g));
+    el("text", { x: x, y: 52, "text-anchor": "middle", class: "sub" }, g).textContent = "LED " + i;
+  });
+  const KNOBS = [[38, 92, 15], [38, 172, 15], [100, 118, 15], [100, 198, 15], [162, 78, 15], [162, 148, 15], [162, 218, 15]];
+  KNOBS.forEach(([x, y, r], k) => {
+    const g = ctl("k" + k, "Knob K" + k);
+    el("circle", { cx: x, cy: y, r: r + 6, class: "hit" }, g);
+    el("circle", { cx: x, cy: y, r: r + 3.5, class: "ring" }, g);
+    el("circle", { cx: x, cy: y, r: r, fill: "var(--knob)", stroke: "#3a4046", "stroke-width": 1 }, g);
+    el("line", { x1: x, y1: y - r + 3, x2: x, y2: y - r * 0.35, stroke: "#e9ecee", "stroke-width": 2, "stroke-linecap": "round" }, g);
+    el("text", { x: x, y: y + r + 11, "text-anchor": "middle", class: "lab" }, g).textContent = "K" + k;
+    labels["k" + k] = el("text", { x: x, y: y + r + 19, "text-anchor": "middle", class: "sub" }, g);
+  });
+  [["sw0", 248, "SW0"], ["sw1", 290, "SW1"]].forEach(([id, y, name]) => {
+    const x = 38;
+    const g = ctl(id, "Switch " + name);
+    el("rect", { x: x - 22, y: y - 9, width: 44, height: 34, class: "hit" }, g);
+    el("rect", { x: x - 20, y: y - 8, width: 40, height: 17, rx: 4, class: "ring" }, g);
+    el("rect", { x: x - 16, y: y - 5, width: 32, height: 11, rx: 3, fill: "var(--knob)" }, g);
+    el("rect", { x: x - 4, y: y - 3.5, width: 8, height: 8, rx: 1.5, fill: "#cfd5da" }, g);
+    el("text", { x: x, y: y + 17, "text-anchor": "middle", class: "lab" }, g).textContent = name;
+    labels[id] = el("text", { x: x, y: y + 24, "text-anchor": "middle", class: "sub" }, g);
+  });
+  { const cx = 131, cy = 284;
+    const g = ctl("btn", "Button");
+    el("circle", { cx, cy, r: 18, class: "hit" }, g);
+    el("circle", { cx, cy, r: 15, class: "ring" }, g);
+    el("circle", { cx, cy, r: 11, fill: "#0e1012", stroke: "#4a5157" }, g);
+    el("circle", { cx, cy, r: 7.5, fill: "#2b3137" }, g);
+    el("text", { x: cx, y: cy + 27, "text-anchor": "middle", class: "lab" }, g).textContent = "Button";
+    el("text", { x: cx, y: cy + 35, "text-anchor": "middle", class: "sub" }, g).textContent = "HOLD"; }
+  // jacks: top CV for K0 K2 K4 K6 · middle K1 K3 K5 + GATE · bottom audio
+  const JACKS = [["j1", "CV 1"], ["j3", "CV 3"], ["j5", "CV 5"], ["j7", "CV 7"], ["j2", "CV 2"], ["j4", "CV 4"], ["j6", "CV 6"], ["gate", "GATE"], ["inl", "IN L"], ["inr", "IN R"], ["outl", "OUT L"], ["outr", "OUT R"]];
+  const JSUB = { j6: "KICK TRIG", gate: "CLOCK" };
+  JACKS.forEach(([id, name], i) => {
+    const x = 34 + (i % 4) * 44, y = 352 + Math.floor(i / 4) * 46;
+    const g = ctl(id, "Jack " + name);
+    el("circle", { cx: x, cy: y, r: 15, class: "hit" }, g);
+    el("circle", { cx: x, cy: y, r: 12, class: "ring" }, g);
+    if (id === "gate") el("circle", { cx: x, cy: y, r: 14.5, class: "gatemark" }, g);
+    el("circle", { cx: x, cy: y, r: 9, fill: id.startsWith("out") ? "#6b7178" : "#9aa2a9" }, g);
+    el("circle", { cx: x, cy: y, r: 4.2, fill: "#0b0d0f" }, g);
+    el("text", { x: x, y: y + 20, "text-anchor": "middle", class: "lab", "font-size": 6.6 }, g).textContent = name;
+    const s = JSUB[id] || (id[0] === "j" ? "→ K" + (+id.slice(1) - 1) : "");
+    if (s) el("text", { x: x, y: y + 27, "text-anchor": "middle", class: "sub" }, g).textContent = s;
+  });
+
+  // ----------------------------------------------------------- render ----
+  const row = (k, v) => `<div class="row"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const pick = (v) => Array.isArray(v) ? (clocked ? v[0] : v[1]) : v;
+  const short = (v) => String(pick(v)).replace(/<[^>]+>/g, "").split(/[ :(,]/)[0];
+  const card = document.getElementById("card");
+
+  function renderCard() {
+    const mode = clocked ? "with a clock" : "no clock (free)";
+    if (sel.startsWith("led")) {
+      const i = +sel.slice(3);
+      card.innerHTML = `<div class="what">LED ${i}</div><h3>LED ${i}</h3><p>${LEDS[i]}</p>`;
+      return;
+    }
+    const isCv = /^j\d$/.test(sel);
+    const c = byId[ALIAS[sel] || sel];
+    const body = c.d(eng);
+    let t = `<div class="what">${isCv ? "CV input " + c.cv + " · summed with " + c.nm.split(" ")[0] : c.nm.split(" · ")[0] + " · " + mode}</div>`;
+    t += `<h3>${isCv ? c.cv + " → " + c.nm : c.nm}</h3>`;
+    if (isCv) t += `<p>${c.cvd}</p>`;
+    t += `<div class="rows">`;
+    if (Array.isArray(body)) t += row("With a clock", body[0]) + row("No clock", body[1]);
+    else t += row(sel === "k1" || sel === "k2" ? ENG[eng].n : "Does", body);
+    if (!isCv && c.cvd) t += row(c.cv, c.cvd);
+    if (sel === "k1" || sel === "k2" || sel === "k0") t += row("Engine", `<strong>${ENG[eng].n}</strong>: ${ENG[eng].d}`);
+    t += `</div>`;
+    card.innerHTML = t;
+  }
+  function renderPanel() {
+    for (let k = 0; k < 7; k++) {
+      const c = CTL[k];
+      labels["k" + k].textContent = k === 0 ? ENG[eng].n : k === 1 ? short(ENG[eng].a) : k === 2 ? short(ENG[eng].b) : short(c.d(eng));
+    }
+    labels.sw0.textContent = clocked ? "RATE" : "—";
+    labels.sw1.textContent = "SHAPE";
+    ledEls[0].setAttribute("fill", ENG[eng].c);
+    ledEls[1].setAttribute("fill", "#ffa000");
+    ledEls[2].setAttribute("fill", "#2a8cff");
+    ledEls[3].setAttribute("fill", clocked ? "#ff3030" : "#444");
+    Object.entries(groups).forEach(([id, g]) => g.classList.toggle("on", id === sel));
+  }
+  function renderAll() { renderPanel(); renderCard(); }
+
+  Object.entries(groups).forEach(([id, g]) => {
+    const go = () => { sel = id; renderAll(); };
+    g.addEventListener("mouseenter", go); g.addEventListener("focus", go); g.addEventListener("click", go);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+
+  const seg = document.getElementById("clockSeg");
+  [["No clock (free)", false], ["Clock on GATE / MIDI / tracked beat", true]].forEach(([lab, v]) => {
+    const b = document.createElement("button"); b.textContent = lab;
+    b.addEventListener("click", () => { clocked = v; [...seg.children].forEach(x => x.setAttribute("aria-pressed", x === b)); renderAll(); });
+    b.setAttribute("aria-pressed", v === clocked); seg.appendChild(b);
+  });
+  const chips = document.getElementById("engChips");
+  ENG.forEach((e, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="dot" style="background:${e.c}"></span>${i + 1} ${e.n}`;
+    b.setAttribute("aria-pressed", i === eng);
+    b.addEventListener("click", () => { eng = i; [...chips.children].forEach((x, j) => x.setAttribute("aria-pressed", j === i)); renderAll(); });
+    chips.appendChild(b);
+  });
+
+  // static tables
+  const ctlBody = document.querySelector("#ctlTable tbody");
+  CTL.forEach(c => {
+    let d = c.id === "k1" ? "Engine parameter A: delay time, reverse chunk, chorus rate or reverb decay (engine table)."
+          : c.id === "k2" ? "Engine parameter B: feedback, depth, high-pass, chunk or shimmer (engine table)."
+          : two(c.d(0));
+    if (c.cvd && c.id !== "k1" && c.id !== "k2" && c.id !== "k0") d += `<br><em>${c.cv}:</em> ${c.cvd}`;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${c.nm}</td><td>${c.cv}</td><td>${d}</td>`;
+    ctlBody.appendChild(tr);
+  });
+  const engBody = document.querySelector("#engTable tbody");
+  ENG.forEach((e, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i + 1}</td><td><span class="dot" style="background:${e.c};display:inline-block;margin-right:6px"></span>${e.n}</td><td>${e.d} <span style="color:var(--muted)">LED 0 ${e.led}.</span></td><td>${two(e.a)}</td><td>${two(e.b)}</td>`;
+    engBody.appendChild(tr);
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>
