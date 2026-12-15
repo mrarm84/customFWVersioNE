@@ -1,0 +1,11 @@
+# third-party libraries (their own git clones)
+libDaisy/
+DaisySP/
+# build outputs: keep only the flashable firmware
+**/build/*
+!**/build/*.bin
+**/build_alt/*
+!**/build_alt/*.bin
+# host renders and render tools
+renders/
+*.exe
